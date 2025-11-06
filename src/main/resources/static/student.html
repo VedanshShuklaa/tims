@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - CREMAS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <div class="sidebar">
+            <h2>Student Panel</h2>
+            <div id="userInfo"></div>
+            <nav>
+                <button onclick="showSection('classroom-query')">Query Classroom</button>
+                <button onclick="showSection('teacher-query')">Query Teacher</button>
+                <button onclick="logout()">Logout</button>
+            </nav>
+        </div>
+        
+        <div class="main-content">
+            <!-- Classroom Query Section -->
+            <div id="classroom-query-section" class="section">
+                <h2>Classroom Schedule</h2>
+                <div class="query-form">
+                    <input type="text" id="roomNumber" placeholder="Enter Classroom Number">
+                    <button onclick="queryClassroom()">Search</button>
+                </div>
+                <div id="classroomSchedule"></div>
+            </div>
+            
+            <!-- Teacher Query Section -->
+            <div id="teacher-query-section" class="section" style="display:none;">
+                <h2>Teacher Schedule</h2>
+                <div class="query-form">
+                    <select id="teacherSelect">
+                        <option value="">Select Teacher</option>
+                    </select>
+                    <input type="date" id="weekStart">
+                    <button onclick="queryTeacher()">Search</button>
+                </div>
+                <div id="teacherSchedule"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/student.js"></script>
+</body>
+</html>

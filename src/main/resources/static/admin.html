@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CREMAS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <div class="sidebar">
+            <h2>Admin Panel</h2>
+            <div id="userInfo"></div>
+            <nav>
+                <button onclick="showSection('teachers')">Manage Teachers</button>
+                <button onclick="showSection('students')">Manage Students</button>
+                <button onclick="showSection('classrooms')">Manage Classrooms</button>
+                <button onclick="logout()">Logout</button>
+            </nav>
+        </div>
+        
+        <div class="main-content">
+            <!-- Teachers Section -->
+            <div id="teachers-section" class="section">
+                <h2>Manage Teachers</h2>
+                <button onclick="showAddTeacherForm()">Add New Teacher</button>
+                
+                <div id="addTeacherForm" style="display:none;" class="form-container">
+                    <h3>Add Teacher</h3>
+                    <form id="teacherForm">
+                        <input type="text" id="teacherName" placeholder="Name" required>
+                        <input type="text" id="teacherUsername" placeholder="Username" required>
+                        <input type="password" id="teacherPassword" placeholder="Password" required>
+                        <input type="email" id="teacherEmail" placeholder="Email" required>
+                        <input type="text" id="teacherDept" placeholder="Department" required>
+                        <input type="text" id="teacherDesignation" placeholder="Designation" required>
+                        <button type="submit">Add Teacher</button>
+                        <button type="button" onclick="hideAddTeacherForm()">Cancel</button>
+                    </form>
+                </div>
+                
+                <div id="teachersList"></div>
+            </div>
+            
+            <!-- Students Section -->
+            <div id="students-section" class="section" style="display:none;">
+                <h2>Manage Students</h2>
+                <button onclick="showAddStudentForm()">Add New Student</button>
+                
+                <div id="addStudentForm" style="display:none;" class="form-container">
+                    <h3>Add Student</h3>
+                    <form id="studentForm">
+                        <input type="text" id="studentName" placeholder="Name" required>
+                        <input type="text" id="studentBtId" placeholder="BT ID" required>
+                        <input type="text" id="studentUsername" placeholder="Username" required>
+                        <input type="password" id="studentPassword" placeholder="Password" required>
+                        <input type="email" id="studentEmail" placeholder="Email" required>
+                        <input type="text" id="studentBranch" placeholder="Branch" required>
+                        <input type="number" id="studentSemester" placeholder="Semester" required>
+                        <button type="submit">Add Student</button>
+                        <button type="button" onclick="hideAddStudentForm()">Cancel</button>
+                    </form>
+                </div>
+                
+                <div id="studentsList"></div>
+            </div>
+            
+            <!-- Classrooms Section -->
+            <div id="classrooms-section" class="section" style="display:none;">
+                <h2>Manage Classrooms</h2>
+                <button onclick="showAddClassroomForm()">Add New Classroom</button>
+                
+                <div id="addClassroomForm" style="display:none;" class="form-container">
+                    <h3>Add Classroom</h3>
+                    <form id="classroomForm">
+                        <input type="text" id="roomNumber" placeholder="Room Number" required>
+                        <input type="text" id="building" placeholder="Building" required>
+                        <input type="number" id="capacity" placeholder="Capacity" required>
+                        <select id="roomType" required>
+                            <option value="">Select Type</option>
+                            <option value="CLASSROOM">Classroom</option>
+                            <option value="LAB">Lab</option>
+                        </select>
+                        <button type="submit">Add Classroom</button>
+                        <button type="button" onclick="hideAddClassroomForm()">Cancel</button>
+                    </form>
+                </div>
+                
+                <div id="classroomsList"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/admin.js"></script>
+</body>
+</html>

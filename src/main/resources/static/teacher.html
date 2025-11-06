@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - CREMAS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <div class="sidebar">
+            <h2>Teacher Panel</h2>
+            <div id="userInfo"></div>
+            <nav>
+                <button onclick="showSection('schedule')">My Schedule</button>
+                <button onclick="showSection('add-schedule')">Add Schedule</button>
+                <button onclick="showSection('query')">Query Classroom</button>
+                <button onclick="logout()">Logout</button>
+            </nav>
+        </div>
+        
+        <div class="main-content">
+            <!-- My Schedule Section -->
+            <div id="schedule-section" class="section">
+                <h2>My Schedule</h2>
+                <input type="date" id="weekStartDate" onchange="loadMySchedule()">
+                <div id="mySchedule"></div>
+            </div>
+            
+            <!-- Add Schedule Section -->
+            <div id="add-schedule-section" class="section" style="display:none;">
+                <h2>Add Schedule</h2>
+                <form id="scheduleForm">
+                    <input type="text" id="classroomNumber" placeholder="Classroom Number" required>
+                    <select id="dayOfWeek" required>
+                        <option value="">Select Day</option>
+                        <option value="MONDAY">Monday</option>
+                        <option value="TUESDAY">Tuesday</option>
+                        <option value="WEDNESDAY">Wednesday</option>
+                        <option value="THURSDAY">Thursday</option>
+                        <option value="FRIDAY">Friday</option>
+                        <option value="SATURDAY">Saturday</option>
+                    </select>
+                    <input type="time" id="startTime" required>
+                    <input type="time" id="endTime" required>
+                    <input type="text" id="subject" placeholder="Subject" required>
+                    <label>
+                        <input type="checkbox" id="isRecurring"> Recurring (Every week)
+                    </label>
+                    <div id="weekDateContainer" style="display:none;">
+                        <label>Week Start Date:</label>
+                        <input type="date" id="weekStartSchedule">
+                    </div>
+                    <button type="submit">Add Schedule</button>
+                </form>
+            </div>
+            
+            <!-- Query Classroom Section -->
+            <div id="query-section" class="section" style="display:none;">
+                <h2>Query Classroom Availability</h2>
+                <div class="query-form">
+                    <input type="text" id="queryRoomNumber" placeholder="Classroom Number">
+                    <input type="date" id="queryWeekStart">
+                    <button onclick="queryClassroom()">Check Availability</button>
+                </div>
+                <div id="availabilityResults"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/teacher.js"></script>
+</body>
+</html>
