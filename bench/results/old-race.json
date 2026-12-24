@@ -1,0 +1,13 @@
+{
+"variant":"old",
+"commit":"4e4f127",
+"finishedAt":"2026-12-23T14:02:41.815506865Z",
+"note":"Simulated users on one laptop; app, MySQL and load tool share the CPU",
+"hardware":"12th Gen Intel(R) Core(TM) i7-12650H, 16 threads, MemTotal: 15996512 kB",
+"dataset":{"students":20000,"teachers":1000,"classrooms":500,"schedules":60000,"randomSeed":42},
+"appSettings":"-Xmx512m, Hikari pool 10, Tomcat 200 threads, SQL and DEBUG logging off",
+"command":"java bench/CremasBench.java race --variant old --label old --commit 4e4f127",
+"results":[
+{"case":"race-room","rounds":20,"parallelRequests":50,"shouldAccept":20,"accepted":1000,"rowsStored":1000,"doubleBookings":980,"rejected409":0,"otherErrors":0,"mostAcceptedInOneRound":50},
+{"case":"race-teacher","rounds":20,"parallelRequests":50,"shouldAccept":20,"accepted":1000,"rowsStored":1000,"doubleBookings":980,"rejected409":0,"otherErrors":0,"mostAcceptedInOneRound":50}]
+}

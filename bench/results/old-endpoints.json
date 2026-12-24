@@ -1,0 +1,18 @@
+{
+"variant":"old",
+"commit":"4e4f127",
+"finishedAt":"2026-12-23T14:06:22.215737424Z",
+"note":"Simulated users on one laptop; app, MySQL and load tool share the CPU",
+"hardware":"12th Gen Intel(R) Core(TM) i7-12650H, 16 threads, MemTotal: 15996512 kB",
+"dataset":{"students":20000,"teachers":1000,"classrooms":500,"schedules":60000,"randomSeed":42},
+"appSettings":"-Xmx512m, Hikari pool 10, Tomcat 200 threads, SQL and DEBUG logging off",
+"command":"java bench/CremasBench.java endpoints --variant old --label old --commit 4e4f127",
+"results":[
+{"case":"availability","users":20,"thinkMs":0,"warmupSec":5.0,"runSec":8.0,"median":{"p50ms":32.5,"p95ms":49.9,"p99ms":64.8,"rps":577.6,"errorPct":0.000,"requests":4636},"runs":[{"p50ms":36.9,"p95ms":59.4,"p99ms":72.3,"rps":503.9,"errorPct":0.000,"requests":4045},{"p50ms":32.5,"p95ms":49.9,"p99ms":64.8,"rps":577.6,"errorPct":0.000,"requests":4636},{"p50ms":29.1,"p95ms":32.9,"p99ms":42.5,"rps":685.0,"errorPct":0.000,"requests":5497}]},
+{"case":"teacherWeek","users":20,"thinkMs":0,"warmupSec":5.0,"runSec":8.0,"median":{"p50ms":11.8,"p95ms":14.9,"p99ms":17.9,"rps":1682.2,"errorPct":0.000,"requests":13475},"runs":[{"p50ms":12.0,"p95ms":15.7,"p99ms":19.5,"rps":1649.6,"errorPct":0.000,"requests":13213},{"p50ms":11.8,"p95ms":14.9,"p99ms":17.9,"rps":1682.2,"errorPct":0.000,"requests":13475},{"p50ms":11.8,"p95ms":14.8,"p99ms":17.9,"rps":1689.1,"errorPct":0.000,"requests":13528}]},
+{"case":"roomSchedule","users":20,"thinkMs":0,"warmupSec":5.0,"runSec":8.0,"median":{"p50ms":76.1,"p95ms":106.2,"p99ms":122.5,"rps":253.4,"errorPct":0.000,"requests":2051},"runs":[{"p50ms":76.1,"p95ms":106.2,"p99ms":122.5,"rps":253.4,"errorPct":0.000,"requests":2051},{"p50ms":115.6,"p95ms":184.8,"p99ms":213.8,"rps":167.7,"errorPct":0.000,"requests":1353},{"p50ms":75.2,"p95ms":85.3,"p99ms":92.1,"rps":264.1,"errorPct":0.000,"requests":2130}]},
+{"case":"teacherList","users":20,"thinkMs":0,"warmupSec":5.0,"runSec":8.0,"median":{"p50ms":18.3,"p95ms":24.8,"p99ms":29.4,"rps":1082.2,"errorPct":0.000,"requests":8676},"runs":[{"p50ms":18.4,"p95ms":25.5,"p99ms":30.0,"rps":1075.0,"errorPct":0.000,"requests":8618},{"p50ms":18.2,"p95ms":24.8,"p99ms":29.4,"rps":1088.3,"errorPct":0.000,"requests":8725},{"p50ms":18.3,"p95ms":24.4,"p99ms":29.4,"rps":1082.2,"errorPct":0.000,"requests":8676}]},
+{"case":"studentList","users":2,"thinkMs":0,"warmupSec":5.0,"runSec":8.0,"median":{"p50ms":92.8,"p95ms":109.4,"p99ms":122.6,"rps":21.4,"errorPct":0.000,"requests":172},"runs":[{"p50ms":90.6,"p95ms":108.3,"p99ms":118.4,"rps":21.7,"errorPct":0.000,"requests":174},{"p50ms":92.8,"p95ms":109.4,"p99ms":128.1,"rps":21.4,"errorPct":0.000,"requests":172},{"p50ms":95.0,"p95ms":113.1,"p99ms":122.6,"rps":20.9,"errorPct":0.000,"requests":168}]},
+{"case":"book","users":20,"thinkMs":0,"warmupSec":5.0,"runSec":8.0,"median":{"p50ms":30.7,"p95ms":41.2,"p99ms":52.2,"rps":627.1,"errorPct":0.000,"requests":5036},"runs":[{"p50ms":30.1,"p95ms":43.1,"p99ms":52.5,"rps":627.1,"errorPct":0.000,"requests":5036},{"p50ms":31.9,"p95ms":41.2,"p99ms":51.4,"rps":618.9,"errorPct":0.000,"requests":4969},{"p50ms":30.7,"p95ms":38.7,"p99ms":52.2,"rps":629.6,"errorPct":0.000,"requests":5053}]},
+{"case":"login","users":20,"thinkMs":0,"warmupSec":5.0,"runSec":8.0,"median":{"p50ms":218.4,"p95ms":243.0,"p99ms":248.4,"rps":90.0,"errorPct":0.000,"requests":739},"runs":[{"p50ms":220.2,"p95ms":244.0,"p99ms":253.7,"rps":89.5,"errorPct":0.000,"requests":735},{"p50ms":217.8,"p95ms":241.7,"p99ms":248.0,"rps":90.5,"errorPct":0.000,"requests":741},{"p50ms":218.4,"p95ms":243.0,"p99ms":248.4,"rps":90.0,"errorPct":0.000,"requests":739}]}]
+}

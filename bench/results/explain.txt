@@ -1,0 +1,31 @@
+EXPLAIN of one room lookup on the seeded data (60,000 schedule rows). 'rows' is MySQL's estimate of rows read.
+
+ORIGINAL: one weekday (the original runs six of these per week view)
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: s
+   partitions: NULL
+         type: ref
+possible_keys: FKetjivfiadf6tro4vbyxhn52cg
+          key: FKetjivfiadf6tro4vbyxhn52cg
+      key_len: 8
+          ref: const
+         rows: 108
+     filtered: 4.51
+        Extra: Using where
+
+NEW: the whole week in one query
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: s
+   partitions: NULL
+         type: range
+possible_keys: ix_schedules_room
+          key: ix_schedules_room
+      key_len: 14
+          ref: NULL
+         rows: 27
+     filtered: 100.00
+        Extra: Using index condition

@@ -1,0 +1,14 @@
+{
+"variant":"new",
+"commit":"4e4f127 plus feat/scale changes",
+"finishedAt":"2026-12-23T14:59:50.066569883Z",
+"note":"Simulated users on one laptop; app, MySQL and load tool share the CPU",
+"hardware":"12th Gen Intel(R) Core(TM) i7-12650H, 16 threads, MemTotal: 15996512 kB",
+"dataset":{"students":20000,"teachers":1000,"classrooms":500,"schedules":60000,"randomSeed":42},
+"appSettings":"-Xmx512m, Hikari pool 10, Tomcat 200 threads, SQL and DEBUG logging off",
+"command":"java bench/CremasBench.java mixed --variant new --label new --commit 4e4f127 plus feat/scale changes --mix pages --users 3000,4000,5000 --out bench/results/new-ceiling-pages.json",
+"results":[
+{"case":"mixed-pages","users":3000,"thinkMs":1000,"warmupSec":10.0,"runSec":15.0,"median":{"p50ms":541.4,"p95ms":764.5,"p99ms":879.9,"rps":1758.1,"errorPct":0.000,"requests":29963},"runs":[{"p50ms":541.4,"p95ms":764.5,"p99ms":879.9,"rps":1758.1,"errorPct":0.000,"requests":29963},{"p50ms":648.6,"p95ms":902.8,"p99ms":1026.6,"rps":1649.5,"errorPct":0.000,"requests":28062},{"p50ms":499.9,"p95ms":728.9,"p99ms":834.5,"rps":1812.2,"errorPct":0.000,"requests":30515}]},
+{"case":"mixed-pages","users":4000,"thinkMs":1000,"warmupSec":10.0,"runSec":15.0,"median":{"p50ms":922.1,"p95ms":1119.6,"p99ms":1226.8,"rps":1878.2,"errorPct":0.000,"requests":32757},"runs":[{"p50ms":906.1,"p95ms":1089.9,"p99ms":1188.5,"rps":1903.0,"errorPct":0.000,"requests":33095},{"p50ms":956.7,"p95ms":1171.6,"p99ms":1272.8,"rps":1846.9,"errorPct":0.000,"requests":32143},{"p50ms":922.1,"p95ms":1119.6,"p99ms":1226.8,"rps":1878.2,"errorPct":0.000,"requests":32757}]},
+{"case":"mixed-pages","users":5000,"thinkMs":1000,"warmupSec":10.0,"runSec":15.0,"median":{"p50ms":1360.9,"p95ms":1599.8,"p99ms":1719.2,"rps":1879.8,"errorPct":0.000,"requests":34094},"runs":[{"p50ms":1574.7,"p95ms":2166.2,"p99ms":2327.8,"rps":1705.7,"errorPct":0.000,"requests":30731},{"p50ms":1340.0,"p95ms":1562.6,"p99ms":1677.6,"rps":1907.6,"errorPct":0.000,"requests":34094},{"p50ms":1360.9,"p95ms":1599.8,"p99ms":1719.2,"rps":1879.8,"errorPct":0.000,"requests":34170}]}]
+}

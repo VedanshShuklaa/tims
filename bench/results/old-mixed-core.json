@@ -1,0 +1,17 @@
+{
+"variant":"old",
+"commit":"4e4f127",
+"finishedAt":"2026-12-23T14:12:42.905557825Z",
+"note":"Simulated users on one laptop; app, MySQL and load tool share the CPU",
+"hardware":"12th Gen Intel(R) Core(TM) i7-12650H, 16 threads, MemTotal: 15996512 kB",
+"dataset":{"students":20000,"teachers":1000,"classrooms":500,"schedules":60000,"randomSeed":42},
+"appSettings":"-Xmx512m, Hikari pool 10, Tomcat 200 threads, SQL and DEBUG logging off",
+"command":"java bench/CremasBench.java mixed --variant old --label old --commit 4e4f127 --mix core --users 50,100,200,500,1000,2000 --out bench/results/old-mixed-core.json",
+"results":[
+{"case":"mixed-core","users":50,"thinkMs":1000,"warmupSec":10.0,"runSec":15.0,"median":{"p50ms":16.0,"p95ms":46.1,"p99ms":103.6,"rps":45.6,"errorPct":0.000,"requests":742},"runs":[{"p50ms":16.0,"p95ms":47.8,"p99ms":103.6,"rps":44.9,"errorPct":0.000,"requests":741},{"p50ms":16.0,"p95ms":45.2,"p99ms":103.0,"rps":45.8,"errorPct":0.000,"requests":742},{"p50ms":15.1,"p95ms":46.1,"p99ms":103.7,"rps":45.6,"errorPct":0.000,"requests":745}]},
+{"case":"mixed-core","users":100,"thinkMs":1000,"warmupSec":10.0,"runSec":15.0,"median":{"p50ms":14.1,"p95ms":44.5,"p99ms":103.6,"rps":90.1,"errorPct":0.000,"requests":1482},"runs":[{"p50ms":14.5,"p95ms":43.2,"p99ms":103.3,"rps":90.1,"errorPct":0.000,"requests":1482},{"p50ms":13.8,"p95ms":44.5,"p99ms":103.6,"rps":89.9,"errorPct":0.000,"requests":1474},{"p50ms":14.1,"p95ms":45.3,"p99ms":103.8,"rps":91.3,"errorPct":0.000,"requests":1501}]},
+{"case":"mixed-core","users":200,"thinkMs":1000,"warmupSec":10.0,"runSec":15.0,"median":{"p50ms":13.0,"p95ms":42.5,"p99ms":103.5,"rps":180.6,"errorPct":0.000,"requests":2956},"runs":[{"p50ms":13.0,"p95ms":42.5,"p99ms":103.5,"rps":182.2,"errorPct":0.000,"requests":2982},{"p50ms":13.0,"p95ms":43.0,"p99ms":104.3,"rps":180.6,"errorPct":0.000,"requests":2956},{"p50ms":13.1,"p95ms":42.2,"p99ms":103.5,"rps":180.6,"errorPct":0.000,"requests":2955}]},
+{"case":"mixed-core","users":500,"thinkMs":1000,"warmupSec":10.0,"runSec":15.0,"median":{"p50ms":19.4,"p95ms":64.6,"p99ms":113.1,"rps":444.0,"errorPct":0.000,"requests":7299},"runs":[{"p50ms":19.4,"p95ms":64.6,"p99ms":113.1,"rps":444.0,"errorPct":0.000,"requests":7292},{"p50ms":16.8,"p95ms":57.6,"p99ms":111.0,"rps":446.7,"errorPct":0.000,"requests":7365},{"p50ms":20.4,"p95ms":85.6,"p99ms":140.8,"rps":443.4,"errorPct":0.000,"requests":7299}]},
+{"case":"mixed-core","users":1000,"thinkMs":1000,"warmupSec":10.0,"runSec":15.0,"median":{"p50ms":878.2,"p95ms":1067.3,"p99ms":1287.3,"rps":483.9,"errorPct":0.000,"requests":8373},"runs":[{"p50ms":878.2,"p95ms":996.6,"p99ms":1287.3,"rps":485.0,"errorPct":0.000,"requests":8434},{"p50ms":870.5,"p95ms":1067.3,"p99ms":1260.8,"rps":483.9,"errorPct":0.000,"requests":8373},{"p50ms":894.9,"p95ms":1074.5,"p99ms":1355.5,"rps":479.0,"errorPct":0.000,"requests":8268}]},
+{"case":"mixed-core","users":2000,"thinkMs":1000,"warmupSec":10.0,"runSec":15.0,"median":{"p50ms":2786.6,"p95ms":2993.8,"p99ms":3271.7,"rps":485.5,"errorPct":0.000,"requests":9349},"runs":[{"p50ms":2786.6,"p95ms":2993.8,"p99ms":3273.0,"rps":485.5,"errorPct":0.000,"requests":9349},{"p50ms":2849.5,"p95ms":3029.9,"p99ms":3271.7,"rps":475.4,"errorPct":0.000,"requests":9221},{"p50ms":2745.7,"p95ms":2937.6,"p99ms":3185.4,"rps":488.4,"errorPct":0.000,"requests":9398}]}]
+}

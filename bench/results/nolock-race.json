@@ -1,0 +1,13 @@
+{
+"variant":"nolock",
+"commit":"4e4f127 plus feat/scale changes",
+"finishedAt":"2026-12-23T14:46:21.452849085Z",
+"note":"Simulated users on one laptop; app, MySQL and load tool share the CPU",
+"hardware":"12th Gen Intel(R) Core(TM) i7-12650H, 16 threads, MemTotal: 15996512 kB",
+"dataset":{"students":20000,"teachers":1000,"classrooms":500,"schedules":60000,"randomSeed":42},
+"appSettings":"-Xmx512m, Hikari pool 10, Tomcat 200 threads, SQL and DEBUG logging off",
+"command":"java bench/CremasBench.java race --variant new --label nolock --commit 4e4f127 plus feat/scale changes",
+"results":[
+{"case":"race-room","rounds":20,"parallelRequests":50,"shouldAccept":20,"accepted":177,"rowsStored":177,"doubleBookings":157,"rejected409":823,"otherErrors":0,"mostAcceptedInOneRound":10},
+{"case":"race-teacher","rounds":20,"parallelRequests":50,"shouldAccept":20,"accepted":172,"rowsStored":172,"doubleBookings":152,"rejected409":828,"otherErrors":0,"mostAcceptedInOneRound":10}]
+}

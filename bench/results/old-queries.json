@@ -1,0 +1,18 @@
+{
+"variant":"old",
+"commit":"4e4f127",
+"finishedAt":"2026-12-23T14:02:55.735410012Z",
+"note":"Simulated users on one laptop; app, MySQL and load tool share the CPU",
+"hardware":"12th Gen Intel(R) Core(TM) i7-12650H, 16 threads, MemTotal: 15996512 kB",
+"dataset":{"students":20000,"teachers":1000,"classrooms":500,"schedules":60000,"randomSeed":42},
+"appSettings":"-Xmx512m, Hikari pool 10, Tomcat 200 threads, SQL and DEBUG logging off",
+"command":"java bench/CremasBench.java queries --variant old --label old --commit 4e4f127",
+"results":[
+{"case":"availability","requests":50,"sqlPerRequest":30.6,"bytesPerResponse":2977},
+{"case":"teacherWeek","requests":50,"sqlPerRequest":13.4,"bytesPerResponse":5894},
+{"case":"roomSchedule","requests":50,"sqlPerRequest":115.7,"bytesPerResponse":63386},
+{"case":"teacherList","requests":50,"sqlPerRequest":1.0,"bytesPerResponse":223308},
+{"case":"studentList","requests":5,"sqlPerRequest":1.0,"bytesPerResponse":4398331},
+{"case":"book","requests":50,"sqlPerRequest":3.0,"bytesPerResponse":520},
+{"case":"login","requests":50,"sqlPerRequest":1.0,"bytesPerResponse":88}]
+}
