@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-throwaway
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h127.0.0.1 -uroot -pci-throwaway"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/cremas_test?createDatabaseIfNotExist=true
+      TEST_DB_USER: root
+      TEST_DB_PASSWORD: ci-throwaway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B verify
