@@ -1,25 +1,5 @@
-const API_URL = 'http://localhost:8080/api';
-let currentUser = null;
-
-// Check authentication
 window.onload = function() {
-    const userStr = sessionStorage.getItem('user');
-    if (!userStr) {
-        window.location.href = 'index.html';
-        return;
-    }
-    
-    currentUser = JSON.parse(userStr);
-    if (currentUser.role !== 'TEACHER') {
-        alert('Unauthorized access');
-        window.location.href = 'index.html';
-        return;
-    }
-    
-    document.getElementById('userInfo').innerHTML = `
-        <strong>${currentUser.name}</strong><br>
-        <small>${currentUser.username}</small>
-    `;
+    if (!requireRole('TEACHER')) return;
     
     // Set default week start date to today
     const today = new Date().toISOString().split('T')[0];
@@ -36,23 +16,14 @@ window.onload = function() {
     loadMySchedule();
 };
 
-function logout() {
-    sessionStorage.removeItem('user');
-    window.location.href = 'index.html';
-}
-
-function showSection(section) {
-    document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
-    document.getElementById(section + '-section').style.display = 'block';
-}
-
 // Load teacher's schedule
 async function loadMySchedule() {
     const weekStart = document.getElementById('weekStartDate').value;
     if (!weekStart) return;
     
     try {
-        const response = await fetch(`${API_URL}/teacher/${currentUser.userId}/schedule?weekStart=${weekStart}`);
+        const response = await api(`/teacher/${currentUser.userId}/schedule?weekStart=${weekStart}`);
+        if (!response.ok) throw new Error(await errorMessage(response));
         const schedules = await response.json();
         
         let html = '';
@@ -75,9 +46,9 @@ async function loadMySchedule() {
                     daySchedules.forEach(schedule => {
                         html += `
                             <div class="schedule-card">
-                                <h4>${schedule.subject}</h4>
-                                <p><strong>Classroom:</strong> ${schedule.classroom.roomNumber}</p>
-                                <p><strong>Time:</strong> ${schedule.startTime} - ${schedule.endTime}</p>
+                                <h4>${esc(schedule.subject)}</h4>
+                                <p><strong>Classroom:</strong> ${esc(schedule.classroom.roomNumber)}</p>
+                                <p><strong>Time:</strong> ${esc(schedule.startTime)} - ${esc(schedule.endTime)}</p>
                                 <p><strong>Type:</strong> ${schedule.isRecurring ? 'Recurring' : 'One-week booking'}</p>
                                 ${schedule.isCancelled ? '<p style="color: red;"><strong>CANCELLED</strong></p>' : ''}
                                 ${!schedule.isCancelled ? `<button class="cancel-btn" onclick="cancelSchedule(${schedule.id})">Cancel</button>` : ''}
@@ -114,7 +85,7 @@ document.getElementById('scheduleForm').addEventListener('submit', async (e) => 
     }
     
     try {
-        const response = await fetch(`${API_URL}/teacher/${currentUser.userId}/schedule`, {
+        const response = await api(`/teacher/${currentUser.userId}/schedule`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(scheduleData)
@@ -123,7 +94,8 @@ document.getElementById('scheduleForm').addEventListener('submit', async (e) => 
         if (response.ok) {
             alert('Schedule added successfully');
             document.getElementById('scheduleForm').reset();
-            document.getElementById('weekDateContainer').style.display = 'none';
+            document.getElementById('weekStartSchedule').value = document.getElementById('weekStartDate').value;
+            document.getElementById('weekDateContainer').style.display = 'block';
             loadMySchedule();
         } else {
             const error = await response.json();
@@ -139,7 +111,7 @@ async function cancelSchedule(scheduleId) {
     if (!confirm('Are you sure you want to cancel this schedule?')) return;
     
     try {
-        const response = await fetch(`${API_URL}/teacher/schedule/${scheduleId}/cancel`, {
+        const response = await api(`/teacher/schedule/${scheduleId}/cancel`, {
             method: 'PUT'
         });
         
@@ -166,7 +138,7 @@ async function queryClassroom() {
     }
     
     try {
-        const response = await fetch(`${API_URL}/teacher/classroom/${roomNumber}/availability?weekStart=${weekStart}`);
+        const response = await api(`/teacher/classroom/${encodeURIComponent(roomNumber)}/availability?weekStart=${weekStart}`);
         
         if (!response.ok) {
             throw new Error('Classroom not found');
@@ -174,7 +146,7 @@ async function queryClassroom() {
         
         const availability = await response.json();
         
-        let html = `<h3>Availability for Classroom ${roomNumber}</h3>`;
+        let html = `<h3>Availability for Classroom ${esc(roomNumber)}</h3>`;
         
         if (availability.length === 0) {
             html += '<p>No availability data found.</p>';
@@ -197,10 +169,10 @@ async function queryClassroom() {
                         const cardClass = slot.isAvailable ? 'availability-card' : 'availability-card occupied';
                         html += `
                             <div class="${cardClass}">
-                                <p><strong>Time:</strong> ${slot.startTime} - ${slot.endTime}</p>
+                                <p><strong>Time:</strong> ${esc(slot.startTime)} - ${esc(slot.endTime)}</p>
                                 <p><strong>Status:</strong> ${slot.isAvailable ? 'Available' : 'Occupied'}</p>
-                                ${!slot.isAvailable ? `<p><strong>Teacher:</strong> ${slot.teacherName}</p>` : ''}
-                                ${!slot.isAvailable ? `<p><strong>Subject:</strong> ${slot.subject}</p>` : ''}
+                                ${!slot.isAvailable ? `<p><strong>Teacher:</strong> ${esc(slot.teacherName)}</p>` : ''}
+                                ${!slot.isAvailable ? `<p><strong>Subject:</strong> ${esc(slot.subject)}</p>` : ''}
                             </div>
                         `;
                     });
@@ -210,6 +182,21 @@ async function queryClassroom() {
         
         document.getElementById('availabilityResults').innerHTML = html;
     } catch (error) {
-        document.getElementById('availabilityResults').innerHTML = `<p class="error">Error: ${error.message}</p>`;
+        document.getElementById('availabilityResults').innerHTML = `<p class="error">Error: ${esc(error.message)}</p>`;
     }
+}
+
+// Find a free room by date, time and capacity
+async function findFreeRooms() {
+    const value = id => document.getElementById(id).value;
+    const query = new URLSearchParams({ date: value('freeDate'), start: value('freeStart'), end: value('freeEnd'), minCapacity: value('freeCapacity') || 0, size: 50 });
+    const response = await api(`/teacher/free-rooms?${query}`);
+    const box = document.getElementById('freeRoomResults');
+    if (!response.ok) {
+        box.innerHTML = `<p class="error">${esc(await errorMessage(response))}</p>`;
+        return;
+    }
+    const { items, total } = await response.json();
+    box.innerHTML = `<p>${total} rooms free${total > items.length ? `, first ${items.length} shown` : ''}</p>`
+        + items.map(r => `<div class="availability-card"><strong>${esc(r.roomNumber)}</strong> ${esc(r.building)}, ${esc(r.capacity)} seats, ${esc(r.type)}</div>`).join('');
 }

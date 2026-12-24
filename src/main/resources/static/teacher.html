@@ -15,6 +15,7 @@
                 <button onclick="showSection('schedule')">My Schedule</button>
                 <button onclick="showSection('add-schedule')">Add Schedule</button>
                 <button onclick="showSection('query')">Query Classroom</button>
+                <button onclick="showSection('free-rooms')">Find a Free Room</button>
                 <button onclick="logout()">Logout</button>
             </nav>
         </div>
@@ -47,7 +48,7 @@
                     <label>
                         <input type="checkbox" id="isRecurring"> Recurring (Every week)
                     </label>
-                    <div id="weekDateContainer" style="display:none;">
+                    <div id="weekDateContainer">
                         <label>Week Start Date:</label>
                         <input type="date" id="weekStartSchedule">
                     </div>
@@ -65,9 +66,23 @@
                 </div>
                 <div id="availabilityResults"></div>
             </div>
+            
+            <!-- Free rooms -->
+            <div id="free-rooms-section" class="section" style="display:none;">
+                <h2>Find a Free Room</h2>
+                <div class="query-form">
+                    <input type="date" id="freeDate">
+                    <input type="time" id="freeStart" value="10:00">
+                    <input type="time" id="freeEnd" value="11:00">
+                    <input type="number" id="freeCapacity" min="0" placeholder="Seats needed">
+                    <button onclick="findFreeRooms()">Search</button>
+                </div>
+                <div id="freeRoomResults"></div>
+            </div>
         </div>
     </div>
     
+    <script src="js/common.js"></script>
     <script src="js/teacher.js"></script>
 </body>
 </html>

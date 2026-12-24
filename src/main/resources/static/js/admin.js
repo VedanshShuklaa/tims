@@ -1,40 +1,18 @@
-const API_URL = 'http://localhost:8080/api';
-let currentUser = null;
-
-// Check authentication
 window.onload = function() {
-    const userStr = sessionStorage.getItem('user');
-    if (!userStr) {
-        window.location.href = 'index.html';
-        return;
-    }
+    if (!requireRole('ADMIN')) return;
     
-    currentUser = JSON.parse(userStr);
-    if (currentUser.role !== 'ADMIN') {
-        alert('Unauthorized access');
-        window.location.href = 'index.html';
-        return;
-    }
-    
-    document.getElementById('userInfo').innerHTML = `
-        <strong>${currentUser.name}</strong><br>
-        <small>${currentUser.username}</small>
-    `;
-    
-    loadTeachers();
-    loadStudents();
-    loadClassrooms();
+    loadTeachers = pagedTable('teachersList', '/admin/teachers',
+        { Name: 'name', Username: 'username', Email: 'email', Department: 'department', Designation: 'designation' }, deleteButton);
+    loadStudents = pagedTable('studentsList', '/admin/students',
+        { Name: 'name', 'BT ID': 'btId', Username: 'username', Email: 'email', Branch: 'branch', Semester: 'semester' }, deleteButton);
+    loadClassrooms = pagedTable('classroomsList', '/admin/classrooms',
+        { 'Room Number': 'roomNumber', Building: 'building', Capacity: 'capacity', Type: 'type' });
+    loadAudit = pagedTable('auditList', '/admin/audit', { When: 'createdAt', Who: 'actor', Action: 'action', Booking: 'detail' });
+    document.querySelector('#auditList input').hidden = true; // the audit list has no search
 };
 
-function logout() {
-    sessionStorage.removeItem('user');
-    window.location.href = 'index.html';
-}
-
-function showSection(section) {
-    document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
-    document.getElementById(section + '-section').style.display = 'block';
-}
+let loadTeachers, loadStudents, loadClassrooms, loadAudit;
+const deleteButton = user => `<button class="delete-btn" onclick="deleteUser(${user.id})">Delete</button>`;
 
 // Teacher Management
 function showAddTeacherForm() {
@@ -59,7 +37,7 @@ document.getElementById('teacherForm').addEventListener('submit', async (e) => {
     };
     
     try {
-        const response = await fetch(`${API_URL}/admin/teachers`, {
+        const response = await api(`/admin/teachers`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(teacher)
@@ -70,39 +48,12 @@ document.getElementById('teacherForm').addEventListener('submit', async (e) => {
             hideAddTeacherForm();
             loadTeachers();
         } else {
-            alert('Failed to add teacher');
+            alert('Failed to add teacher: ' + await errorMessage(response));
         }
     } catch (error) {
         alert('Error: ' + error.message);
     }
 });
-
-async function loadTeachers() {
-    try {
-        const response = await fetch(`${API_URL}/admin/teachers`);
-        const teachers = await response.json();
-        
-        let html = '<table><thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Department</th><th>Designation</th><th>Action</th></tr></thead><tbody>';
-        
-        teachers.forEach(teacher => {
-            html += `
-                <tr>
-                    <td>${teacher.name}</td>
-                    <td>${teacher.username}</td>
-                    <td>${teacher.email}</td>
-                    <td>${teacher.department}</td>
-                    <td>${teacher.designation}</td>
-                    <td><button class="delete-btn" onclick="deleteUser(${teacher.id})">Delete</button></td>
-                </tr>
-            `;
-        });
-        
-        html += '</tbody></table>';
-        document.getElementById('teachersList').innerHTML = html;
-    } catch (error) {
-        console.error('Error loading teachers:', error);
-    }
-}
 
 // Student Management
 function showAddStudentForm() {
@@ -128,7 +79,7 @@ document.getElementById('studentForm').addEventListener('submit', async (e) => {
     };
     
     try {
-        const response = await fetch(`${API_URL}/admin/students`, {
+        const response = await api(`/admin/students`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(student)
@@ -139,39 +90,27 @@ document.getElementById('studentForm').addEventListener('submit', async (e) => {
             hideAddStudentForm();
             loadStudents();
         } else {
-            alert('Failed to add student');
+            alert('Failed to add student: ' + await errorMessage(response));
         }
     } catch (error) {
         alert('Error: ' + error.message);
     }
 });
 
-async function loadStudents() {
-    try {
-        const response = await fetch(`${API_URL}/admin/students`);
-        const students = await response.json();
-        
-        let html = '<table><thead><tr><th>Name</th><th>BT ID</th><th>Username</th><th>Email</th><th>Branch</th><th>Semester</th><th>Action</th></tr></thead><tbody>';
-        
-        students.forEach(student => {
-            html += `
-                <tr>
-                    <td>${student.name}</td>
-                    <td>${student.btId}</td>
-                    <td>${student.username}</td>
-                    <td>${student.email}</td>
-                    <td>${student.branch}</td>
-                    <td>${student.semester}</td>
-                    <td><button class="delete-btn" onclick="deleteUser(${student.id})">Delete</button></td>
-                </tr>
-            `;
-        });
-        
-        html += '</tbody></table>';
-        document.getElementById('studentsList').innerHTML = html;
-    } catch (error) {
-        console.error('Error loading students:', error);
+async function importStudents() {
+    const file = document.getElementById('studentCsv').files[0];
+    if (!file) return;
+    const result = document.getElementById('importResult');
+    result.textContent = 'Importing...';
+    const response = await api('/admin/students/import', { method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: await file.text() });
+    if (!response.ok) {
+        result.textContent = await errorMessage(response);
+        return;
     }
+    const data = await response.json();
+    result.innerHTML = `<p>${data.imported} added, ${data.errors.length} rejected</p>`
+        + data.errors.map(e => `<p class="error">Line ${e.row}: ${esc(e.message)}</p>`).join('');
+    loadStudents();
 }
 
 // Classroom Management
@@ -195,7 +134,7 @@ document.getElementById('classroomForm').addEventListener('submit', async (e) =>
     };
     
     try {
-        const response = await fetch(`${API_URL}/admin/classrooms`, {
+        const response = await api(`/admin/classrooms`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(classroom)
@@ -206,43 +145,18 @@ document.getElementById('classroomForm').addEventListener('submit', async (e) =>
             hideAddClassroomForm();
             loadClassrooms();
         } else {
-            alert('Failed to add classroom');
+            alert('Failed to add classroom: ' + await errorMessage(response));
         }
     } catch (error) {
         alert('Error: ' + error.message);
     }
 });
 
-async function loadClassrooms() {
-    try {
-        const response = await fetch(`${API_URL}/admin/classrooms`);
-        const classrooms = await response.json();
-        
-        let html = '<table><thead><tr><th>Room Number</th><th>Building</th><th>Capacity</th><th>Type</th></tr></thead><tbody>';
-        
-        classrooms.forEach(classroom => {
-            html += `
-                <tr>
-                    <td>${classroom.roomNumber}</td>
-                    <td>${classroom.building}</td>
-                    <td>${classroom.capacity}</td>
-                    <td>${classroom.type}</td>
-                </tr>
-            `;
-        });
-        
-        html += '</tbody></table>';
-        document.getElementById('classroomsList').innerHTML = html;
-    } catch (error) {
-        console.error('Error loading classrooms:', error);
-    }
-}
-
 async function deleteUser(userId) {
     if (!confirm('Are you sure you want to delete this user?')) return;
     
     try {
-        const response = await fetch(`${API_URL}/admin/users/${userId}`, {
+        const response = await api(`/admin/users/${userId}`, {
             method: 'DELETE'
         });
         
@@ -251,7 +165,7 @@ async function deleteUser(userId) {
             loadTeachers();
             loadStudents();
         } else {
-            alert('Failed to delete user');
+            alert('Failed to delete user: ' + await errorMessage(response));
         }
     } catch (error) {
         alert('Error: ' + error.message);

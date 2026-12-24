@@ -1,90 +1,96 @@
 package com.college.cremas.controller;
 
-import com.college.cremas.model.*;
+import com.college.cremas.config.JwtService.AuthUser;
+import com.college.cremas.dto.Requests.*;
+import com.college.cremas.dto.Views.*;
+import com.college.cremas.model.BookingAudit;
+import com.college.cremas.model.Classroom;
+import com.college.cremas.repository.*;
+import com.college.cremas.service.StudentImportService;
 import com.college.cremas.service.UserService;
-import com.college.cremas.repository.ClassroomRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
+
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/api/admin")
-@CrossOrigin(origins = "*")
 public class AdminController {
-    
-    private static final Logger logger = LoggerFactory.getLogger(AdminController.class);
-    
-    @Autowired
-    private UserService userService;
-    
-    @Autowired
-    private ClassroomRepository classroomRepository;
-    
+
+    private final UserService users;
+    private final TeacherRepository teachers;
+    private final StudentRepository students;
+    private final ClassroomRepository classrooms;
+    private final BookingAuditRepository audit;
+    private final StudentImportService studentImport;
+
+    public AdminController(UserService users, TeacherRepository teachers, StudentRepository students,
+                           ClassroomRepository classrooms, BookingAuditRepository audit, StudentImportService studentImport) {
+        this.users = users;
+        this.teachers = teachers;
+        this.students = students;
+        this.classrooms = classrooms;
+        this.audit = audit;
+        this.studentImport = studentImport;
+    }
+
     @PostMapping("/teachers")
-    public ResponseEntity<?> addTeacher(@RequestBody Teacher teacher) {
-        try {
-            logger.info("Adding teacher: {}", teacher.getUsername());
-            Teacher created = userService.createTeacher(teacher);
-            logger.info("Teacher added successfully with ID: {}", created.getId());
-            return ResponseEntity.ok(created);
-        } catch (Exception e) {
-            logger.error("Error adding teacher: ", e);
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
-        }
+    public TeacherView addTeacher(@Valid @RequestBody NewTeacher teacher) {
+        return users.createTeacher(teacher);
     }
-    
+
     @PostMapping("/students")
-    public ResponseEntity<?> addStudent(@RequestBody Student student) {
-        try {
-            logger.info("Adding student: {}", student.getUsername());
-            Student created = userService.createStudent(student);
-            logger.info("Student added successfully with ID: {}", created.getId());
-            return ResponseEntity.ok(created);
-        } catch (Exception e) {
-            logger.error("Error adding student: ", e);
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
-        }
+    public StudentView addStudent(@Valid @RequestBody NewStudent student) {
+        return users.createStudent(student);
     }
-    
+
+    @PostMapping(value = "/students/import", consumes = "text/csv")
+    public ImportResult importStudents(@RequestBody String csv) {
+        return studentImport.run(csv);
+    }
+
     @DeleteMapping("/users/{id}")
-    public ResponseEntity<?> deleteUser(@PathVariable Long id) {
-        try {
-            userService.deleteUser(id);
-            return ResponseEntity.ok(Map.of("message", "User deleted successfully"));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
-        }
+    public Map<String, String> deleteUser(@PathVariable Long id, @AuthenticationPrincipal AuthUser me) {
+        users.deleteUser(me, id);
+        return Map.of("message", "User deleted successfully");
     }
-    
+
     @GetMapping("/teachers")
-    public ResponseEntity<List<Teacher>> getAllTeachers() {
-        return ResponseEntity.ok(userService.getAllTeachers());
+    public PageResponse<TeacherView> teachers(@RequestParam(defaultValue = "") String q,
+                                              @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return PageResponse.of(teachers.search(Lists.prefix(q), Lists.page(page, size)));
     }
-    
+
     @GetMapping("/students")
-    public ResponseEntity<List<Student>> getAllStudents() {
-        return ResponseEntity.ok(userService.getAllStudents());
+    public PageResponse<StudentView> students(@RequestParam(defaultValue = "") String q,
+                                              @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        Pageable p = Lists.page(page, size);
+        return PageResponse.of(q.isBlank() ? students.findPage(p) : students.search(Lists.prefix(q), p));
     }
-    
+
     @PostMapping("/classrooms")
-    public ResponseEntity<?> addClassroom(@RequestBody Classroom classroom) {
-        try {
-            logger.info("Adding classroom: {}", classroom.getRoomNumber());
-            Classroom created = classroomRepository.save(classroom);
-            logger.info("Classroom added successfully with ID: {}", created.getId());
-            return ResponseEntity.ok(created);
-        } catch (Exception e) {
-            logger.error("Error adding classroom: ", e);
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
-        }
+    public Classroom addClassroom(@Valid @RequestBody NewClassroom r) {
+        Classroom c = new Classroom();
+        c.setRoomNumber(r.roomNumber());
+        c.setBuilding(r.building());
+        c.setCapacity(r.capacity());
+        c.setType(r.type());
+        return classrooms.save(c);
     }
-    
+
     @GetMapping("/classrooms")
-    public ResponseEntity<List<Classroom>> getAllClassrooms() {
-        return ResponseEntity.ok(classroomRepository.findAll());
+    public PageResponse<Classroom> classrooms(@RequestParam(defaultValue = "") String q,
+                                              @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return PageResponse.of(classrooms.search(Lists.prefix(q), Lists.page(page, size)));
+    }
+
+    @GetMapping("/audit")
+    public PageResponse<BookingAudit> audit(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        Pageable p = Lists.page(page, size);
+        return PageResponse.of(audit.findAll(PageRequest.of(p.getPageNumber(), p.getPageSize(), Sort.by("id").descending())));
     }
 }

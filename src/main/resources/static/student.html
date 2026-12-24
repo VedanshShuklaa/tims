@@ -33,6 +33,7 @@
             <div id="teacher-query-section" class="section" style="display:none;">
                 <h2>Teacher Schedule</h2>
                 <div class="query-form">
+                    <input type="search" id="teacherSearch" placeholder="Search teacher or department" oninput="loadTeachers()">
                     <select id="teacherSelect">
                         <option value="">Select Teacher</option>
                     </select>
@@ -44,6 +45,7 @@
         </div>
     </div>
     
+    <script src="js/common.js"></script>
     <script src="js/student.js"></script>
 </body>
 </html>

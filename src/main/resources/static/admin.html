@@ -15,6 +15,7 @@
                 <button onclick="showSection('teachers')">Manage Teachers</button>
                 <button onclick="showSection('students')">Manage Students</button>
                 <button onclick="showSection('classrooms')">Manage Classrooms</button>
+                <button onclick="showSection('audit'); loadAudit()">Booking History</button>
                 <button onclick="logout()">Logout</button>
             </nav>
         </div>
@@ -30,7 +31,7 @@
                     <form id="teacherForm">
                         <input type="text" id="teacherName" placeholder="Name" required>
                         <input type="text" id="teacherUsername" placeholder="Username" required>
-                        <input type="password" id="teacherPassword" placeholder="Password" required>
+                        <input type="password" id="teacherPassword" placeholder="Password (8 or more characters)" minlength="8" required>
                         <input type="email" id="teacherEmail" placeholder="Email" required>
                         <input type="text" id="teacherDept" placeholder="Department" required>
                         <input type="text" id="teacherDesignation" placeholder="Designation" required>
@@ -53,7 +54,7 @@
                         <input type="text" id="studentName" placeholder="Name" required>
                         <input type="text" id="studentBtId" placeholder="BT ID" required>
                         <input type="text" id="studentUsername" placeholder="Username" required>
-                        <input type="password" id="studentPassword" placeholder="Password" required>
+                        <input type="password" id="studentPassword" placeholder="Password (8 or more characters)" minlength="8" required>
                         <input type="email" id="studentEmail" placeholder="Email" required>
                         <input type="text" id="studentBranch" placeholder="Branch" required>
                         <input type="number" id="studentSemester" placeholder="Semester" required>
@@ -61,6 +62,11 @@
                         <button type="button" onclick="hideAddStudentForm()">Cancel</button>
                     </form>
                 </div>
+                
+                <p>Import a CSV with the columns name,btId,username,password,email,branch,semester:
+                    <input type="file" id="studentCsv" accept=".csv">
+                    <button type="button" onclick="importStudents()">Import</button></p>
+                <div id="importResult"></div>
                 
                 <div id="studentsList"></div>
             </div>
@@ -88,9 +94,16 @@
                 
                 <div id="classroomsList"></div>
             </div>
+            
+            <!-- Booking history -->
+            <div id="audit-section" class="section" style="display:none;">
+                <h2>Booking History</h2>
+                <div id="auditList"></div>
+            </div>
         </div>
     </div>
     
+    <script src="js/common.js"></script>
     <script src="js/admin.js"></script>
 </body>
 </html>

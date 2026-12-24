@@ -15,11 +15,11 @@ public class Schedule {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "teacher_id", nullable = false)
     private Teacher teacher;
     
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "classroom_id", nullable = false)
     private Classroom classroom;
     
@@ -29,13 +29,17 @@ public class Schedule {
     private LocalTime startTime;
     private LocalTime endTime;
     
-    private LocalDate weekStartDate; // For tracking weekly schedules
+    private LocalDate weekStartDate; 
     private LocalDate weekEndDate;
     
-    private Boolean isRecurring; // True for permanent schedule, False for one-week booking
-    private Boolean isCancelled; // For cancelling specific week
+    private Boolean isRecurring; 
+    private Boolean isCancelled; 
     
     private String subject;
+    
+    /** Exact date of a one-week booking, null for a weekly one. Computed by MySQL (see V2 migration) and indexed. */
+    @Column(insertable = false, updatable = false)
+    private LocalDate occursOn;
     
     public enum DayOfWeek {
         MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY
